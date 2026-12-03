@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quadeye Quant Challenge</title>
+  <style>
+    body { margin:0; font-family: Arial, sans-serif; background:#0b1f3a; color:#fff;
+           display:flex; align-items:center; justify-content:center; min-height:100vh; text-align:center; }
+    .card { padding:40px 28px; max-width:520px; }
+    .brand { font-size:28px; font-weight:bold; letter-spacing:5px; }
+    .sub { color:#9fb3c8; font-size:13px; letter-spacing:3px; margin-top:6px; }
+    .result { font-size:34px; font-weight:bold; margin:36px 0 10px; }
+    .right { color:#4ade80; }
+    .wrong { color:#fbbf24; }
+    .note { color:#cbd5e1; font-size:16px; line-height:1.6; }
+    .answer { margin-top:14px; font-size:18px; color:#fff; }
+    .answer b { color:#4ade80; }
+    .btn { display:inline-block; margin-top:30px; padding:14px 28px; background:#fff; color:#0b1f3a;
+           text-decoration:none; font-weight:bold; border-radius:6px; font-size:16px; }
+    .small { color:#9fb3c8; font-size:13px; margin-top:16px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">QUADEYE</div>
+    <div class="sub">THE QUANT CHALLENGE</div>
+    <div id="result" class="result"></div>
+    <div id="note" class="note"></div>
+    <div id="answer" class="answer"></div>
+    <a class="btn" href="https://www.quadeye.com">Find your edge. Find Quadeye. &rarr;</a>
+    <div class="small" id="countdown"></div>
+  </div>
+
+  <script>
+    // ===== SETTINGS =====
+    // Paste your Google Apps Script Web app URL (ends in /exec) between the quotes:
+    var WEB_APP_URL = 'PASTE_YOUR_WEB_APP_URL_HERE';
+    var WEBSITE = 'https://www.quadeye.com';
+    var CORRECT = 'B';
+    var OPTIONS = { A: '20', B: '25', C: '30', D: '35' };
+    var SECONDS = 5;
+    // ====================
+
+    var params = new URLSearchParams(window.location.search);
+    var a = (params.get('a') || '').toUpperCase();
+    var n = params.get('n') || '';
+    var e = params.get('e') || '';
+
+    var result = document.getElementById('result');
+    var note = document.getElementById('note');
+    var answer = document.getElementById('answer');
+
+    if (!OPTIONS[a]) {
+      result.textContent = 'Welcome!';
+      result.className = 'result right';
+      note.textContent = 'Find your edge with Quadeye.';
+    } else {
+      // Record the answer in the Google Sheet
+      var logUrl = WEB_APP_URL + '?log=1&a=' + encodeURIComponent(a) +
+                   '&n=' + encodeURIComponent(n) + '&e=' + encodeURIComponent(e);
+      try { fetch(logUrl, { mode: 'no-cors', keepalive: true }); }
+      catch (err) { new Image().src = logUrl; }
+
+      if (a === CORRECT) {
+        result.textContent = 'Right Answer!';
+        result.className = 'result right';
+        note.innerHTML = 'You picked <b>' + OPTIONS[a] + '</b>. You clearly have an edge.';
+      } else {
+        result.textContent = 'Better luck next time!';
+        result.className = 'result wrong';
+        note.innerHTML = 'You picked <b>' + OPTIONS[a] + '</b>.';
+        answer.innerHTML = 'The right answer is <b>' + OPTIONS[CORRECT] + '</b>.';
+      }
+    }
+
+    // Countdown, then go to quadeye.com
+    var left = SECONDS;
+    var cd = document.getElementById('countdown');
+    function tick() {
+      cd.textContent = 'Taking you to quadeye.com in ' + left + '…';
+      if (left <= 0) { window.location.replace(WEBSITE); return; }
+      left--;
+      setTimeout(tick, 1000);
+    }
+    tick();
+  </script>
+</body>
+</html>
